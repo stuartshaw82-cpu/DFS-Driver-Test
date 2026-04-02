@@ -1,0 +1,44 @@
+function showResults() {
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('navArea').style.display = 'none';
+  document.getElementById('dotRow').style.display = 'none';
+
+  const correct = questions.filter((q, i) => answers[i] === q.a).length;
+  const pct = Math.round((correct / 25) * 100);
+  const pass = correct >= 18;
+
+  // Category breakdown
+  const cats = {};
+  questions.forEach((q, i) => {
+    if (!cats[q.cat]) cats[q.cat] = { total: 0, correct: 0 };
+    cats[q.cat].total++;
+    if (answers[i] === q.a) cats[q.cat].correct++;
+  });
+  let catRows = Object.entries(cats).map(([cat, d]) => {
+    const pctCat = Math.round((d.correct / d.total) * 100);
+    const col = pctCat >= 70 ? '#2e8b28' : '#c0392b';
+    return `<tr><td style="padding:6px 0;font-size:13px;">${cat}</td><td style="padding:6px 0;font-size:13px;text-align:right;font-weight:700;color:${col}">${d.correct}/${d.total} (${pctCat}%)</td></tr>`;
+  }).join('');
+
+  const r = document.getElementById('resultsPanel');
+  r.innerHTML = `
+    <div id="certificate">
+        <h2>Assessment Complete</h2>
+        <p style="margin-bottom:10px;"><b>Date:</b> ${new Date().toLocaleDateString()}</p>
+        <div class="score-big ${pass ? 'pass-score' : 'fail-score'}">${pct}%</div>
+        <div class="result-label ${pass ? 'pass-label' : 'fail-label'}">${pass ? '✓ PASS' : '✗ REFER'}</div>
+        <div class="result-grid">
+          <div class="result-cell"><div class="val">${correct}</div><div class="lbl">Correct answers</div></div>
+          <div class="result-cell"><div class="val">${25 - correct}</div><div class="lbl">Incorrect answers</div></div>
+          <div class="result-cell"><div class="val">18</div><div class="lbl">Pass mark (70%)</div></div>
+        </div>
+        <table style="width:100%;max-width:400px;margin:0 auto 20px;border-collapse:collapse;">${catRows}</table>
+    </div>
+    
+    <div class="no-print">
+        <button class="btn-restart" style="background:#2e8b28; margin-right:10px;" onclick="window.print()">Download/Print Results</button>
+        <button class="btn-restart" onclick="restart()">Retake Test</button>
+    </div>
+  `;
+  r.classList.add('show');
+}
